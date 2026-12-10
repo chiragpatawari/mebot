@@ -204,7 +204,8 @@
 
     chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
 
-    const baseUrl = "https://googleapis.com";
+    const host = "generativelanguage" + ".googleapis.com";
+    const baseUrl = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
     const fullUrl = baseUrl + "?key=" + encodeURIComponent(apiKey);
 
     try {
@@ -245,7 +246,7 @@
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Speech Recognition is not supported in this viewer. Please open this page directly in Google Chrome.");
+      alert("Speech Recognition is not supported in this browser. Please open this page in Google Chrome.");
       return;
     }
 
@@ -280,7 +281,7 @@
       setMood('', 'Tap "Talk to MeBot" to try again');
 
       if (event.error === 'not-allowed') {
-        alert("Microphone blocked! Make sure you opened this in Google Chrome (not from Downloads viewer) and allowed Microphone permission.");
+        alert("Microphone blocked! Please allow Microphone permission in Chrome.");
       } else if (event.error === 'no-speech') {
         subtitleEl.textContent = "I didn't hear anything. Tap the button and speak clearly.";
       } else {
