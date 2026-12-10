@@ -205,7 +205,7 @@
     chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
 
     const host = "generativelanguage" + ".googleapis.com";
-    const baseUrl = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent";
+    const baseUrl = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent";
     const fullUrl = baseUrl + "?key=" + encodeURIComponent(apiKey);
 
     try {
