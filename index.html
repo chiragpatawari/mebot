@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Manik AI Buddy</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body {
+  html, body {
     background-color: #070b14;
     color: #e2e8f0;
-    height: 100vh;
+    min-height: 100dvh;
+    height: 100dvh;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 20px;
-    overflow: hidden;
+    padding: 14px 16px 20px 16px;
   }
 
   /* Robot Face & Animated Eyes */
@@ -27,18 +28,19 @@
     flex: 1;
     width: 100%;
     cursor: pointer;
+    min-height: 0;
   }
   .eyes {
     display: flex;
-    gap: 60px;
-    margin-bottom: 30px;
+    gap: 50px;
+    margin-bottom: 20px;
   }
   .eye {
-    width: 105px;
-    height: 135px;
+    width: 88px;
+    height: 112px;
     background: #38bdf8;
-    border-radius: 55px;
-    box-shadow: 0 0 35px rgba(56, 189, 248, 0.7);
+    border-radius: 45px;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.7);
     transition: all 0.25s ease;
     animation: blink 4.5s infinite;
   }
@@ -46,20 +48,20 @@
   /* Eye Moods */
   .eye.listening {
     background: #34d399;
-    box-shadow: 0 0 50px rgba(52, 211, 153, 0.95);
-    transform: scale(1.1);
+    box-shadow: 0 0 45px rgba(52, 211, 153, 0.95);
+    transform: scale(1.08);
     animation: none;
   }
   .eye.thinking {
     background: #fbbf24;
-    box-shadow: 0 0 40px rgba(251, 191, 36, 0.85);
-    height: 55px;
-    margin-top: 40px;
+    box-shadow: 0 0 35px rgba(251, 191, 36, 0.85);
+    height: 48px;
+    margin-top: 32px;
     animation: pulse 0.8s infinite alternate;
   }
   .eye.speaking {
     background: #38bdf8;
-    box-shadow: 0 0 50px rgba(56, 189, 248, 1);
+    box-shadow: 0 0 45px rgba(56, 189, 248, 1);
     animation: talkBounce 0.35s infinite alternate;
   }
 
@@ -77,59 +79,80 @@
   }
 
   #status {
-    font-size: 15px;
+    font-size: 14px;
     color: #94a3b8;
     letter-spacing: 0.5px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-transform: uppercase;
     font-weight: 600;
+    text-align: center;
   }
   #subtitle {
     max-width: 650px;
-    min-height: 55px;
+    min-height: 44px;
+    max-height: 120px;
+    overflow-y: auto;
     text-align: center;
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1.4;
     color: #f8fafc;
-    padding: 0 15px;
+    padding: 0 12px;
   }
 
-  /* Bottom Controls: Text Input + Send + Mic Button */
+  /* Bottom Controls: Always Visible */
   .controls-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     width: 100%;
-    max-width: 650px;
-    align-items: center;
+    max-width: 600px;
+    flex-shrink: 0;
+    padding-top: 8px;
   }
   #textInput {
-    flex: 1;
-    padding: 15px 18px;
-    border-radius: 30px;
-    border: 1px solid #1e293b;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 25px;
+    border: 1.5px solid #334155;
     background: #0f172a;
-    color: #fff;
-    font-size: 15px;
+    color: #ffffff;
+    font-size: 16px;
     outline: none;
   }
   #textInput:focus { border-color: #38bdf8; }
 
+  #muteBtn {
+    padding: 14px 16px;
+    border-radius: 25px;
+    border: 1.5px solid #334155;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #muteBtn.muted {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+  }
+
   #sendBtn {
-    padding: 15px 20px;
-    border-radius: 30px;
+    flex: 1;
+    padding: 14px 16px;
+    border-radius: 25px;
     border: none;
     background: #1e293b;
     color: #38bdf8;
     font-weight: bold;
-    font-size: 15px;
+    font-size: 16px;
     cursor: pointer;
-    transition: background 0.2s;
   }
-  #sendBtn:hover { background: #334155; }
-
   #talkBtn {
-    padding: 15px 22px;
-    border-radius: 30px;
+    flex: 2;
+    padding: 14px 20px;
+    border-radius: 25px;
     border: none;
     background: #0284c7;
     color: white;
@@ -137,12 +160,24 @@
     font-size: 16px;
     cursor: pointer;
     box-shadow: 0 4px 20px rgba(2, 132, 199, 0.4);
-    white-space: nowrap;
-    transition: all 0.2s;
   }
   #talkBtn.listening {
     background: #10b981;
     box-shadow: 0 4px 25px rgba(16, 185, 129, 0.6);
+  }
+
+  /* Incomplete Sentence Button */
+  #incompleteBtn {
+    display: none;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 25px;
+    border: 2px solid #f59e0b;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
   }
 </style>
 </head>
@@ -158,9 +193,11 @@
   </div>
 
   <div class="controls-bar">
+    <button id="incompleteBtn" onclick="continueIncompleteSentence()">✋ Still Speaking — Continue Sentence</button>
     <input type="text" id="textInput" placeholder="Type a message to Manik..." onkeydown="if(event.key==='Enter') sendTypedMessage()" />
+    <button id="muteBtn" onclick="toggleMute()" title="Mute or Unmute Manik">🔊</button>
     <button id="sendBtn" onclick="sendTypedMessage()">Send</button>
-    <button id="talkBtn" onclick="startListening()">🎤 Talk</button>
+    <button id="talkBtn" onclick="startListening()">🎤 Talk to Manik</button>
   </div>
 
 <script>
@@ -170,10 +207,36 @@
   const subtitleEl = document.getElementById('subtitle');
   const talkBtn = document.getElementById('talkBtn');
   const textInput = document.getElementById('textInput');
+  const incompleteBtn = document.getElementById('incompleteBtn');
+  const muteBtn = document.getElementById('muteBtn');
 
   let chatHistory = [];
   let isBusy = false;
   let preferredVoice = null;
+  let currentAbortController = null;
+  let currentRecognition = null;
+  let lastSpokenChunk = "";
+  let wasInterruptedForMore = false;
+  let isMuted = localStorage.getItem('manik_muted') === 'true';
+
+  function updateMuteUI() {
+    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('muted', isMuted);
+  }
+  updateMuteUI();
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    localStorage.setItem('manik_muted', isMuted);
+    updateMuteUI();
+    if (isMuted) {
+      window.speechSynthesis.cancel();
+      if (leftEye.classList.contains('speaking')) {
+        setMood('', 'Muted — Tap Mic or Type to chat');
+        showIncompleteButton(false);
+      }
+    }
+  }
 
   function loadVoices() {
     const voices = window.speechSynthesis.getVoices();
@@ -191,10 +254,27 @@
     statusEl.textContent = statusText;
   }
 
+  function showIncompleteButton(show) {
+    incompleteBtn.style.display = show ? 'block' : 'none';
+  }
+
   function speak(text) {
     return new Promise((resolve) => {
       window.speechSynthesis.cancel();
+      if (wasInterruptedForMore) {
+        resolve();
+        return;
+      }
+
       subtitleEl.textContent = text;
+
+      if (isMuted) {
+        showIncompleteButton(false);
+        setMood('', 'Muted — Tap Mic or Type to chat again');
+        resolve();
+        return;
+      }
+
       setMood('speaking', 'Manik is speaking...');
 
       const utterance = new SpeechSynthesisUtterance(text);
@@ -204,11 +284,14 @@
       utterance.pitch = 1.05;
 
       utterance.onend = () => {
-        setMood('', 'Tap Mic or Type to chat again');
+        showIncompleteButton(false);
+        if (!wasInterruptedForMore) {
+          setMood('', 'Tap Mic or Type to chat again');
+        }
         resolve();
       };
       utterance.onerror = () => {
-        setMood('', 'Tap Mic or Type to chat again');
+        showIncompleteButton(false);
         resolve();
       };
 
@@ -218,13 +301,17 @@
 
   async function askManik(userMessage) {
     setMood('thinking', 'Manik is thinking...');
+    showIncompleteButton(true);
+
     chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+    currentAbortController = new AbortController();
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: chatHistory })
+        body: JSON.stringify({ contents: chatHistory }),
+        signal: currentAbortController.signal
       });
 
       const data = await response.json();
@@ -232,21 +319,50 @@
         throw new Error(data.error || "Server Error");
       }
 
-      const reply = data.reply;
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply;
       chatHistory.push({ role: "model", parts: [{ text: reply }] });
       return reply;
     } catch (err) {
-      console.error(err);
       chatHistory.pop();
+      if (err.name === "AbortError") {
+        return null;
+      }
+      console.error(err);
       return "Error: " + err.message;
+    } finally {
+      currentAbortController = null;
     }
+  }
+
+  function continueIncompleteSentence() {
+    wasInterruptedForMore = true;
+
+    if (currentAbortController) {
+      currentAbortController.abort();
+    }
+    window.speechSynthesis.cancel();
+    if (currentRecognition) {
+      try { currentRecognition.abort(); } catch (e) {}
+    }
+
+    isBusy = false;
+    showIncompleteButton(false);
+    startListening(lastSpokenChunk);
   }
 
   async function processUserMessage(message) {
     isBusy = true;
+    wasInterruptedForMore = false;
+    lastSpokenChunk = message;
     subtitleEl.textContent = `You: "${message}"`;
+
     const reply = await askManik(message);
-    await speak(reply);
+    if (reply && !wasInterruptedForMore) {
+      await speak(reply);
+      lastSpokenChunk = "";
+    }
+
+    showIncompleteButton(false);
     isBusy = false;
   }
 
@@ -258,7 +374,7 @@
     await processUserMessage(msg);
   }
 
-  function startListening() {
+  function startListening(previousPrefix = "") {
     if (isBusy) return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -267,77 +383,3 @@
       return;
     }
 
-    const rec = new SpeechRecognition();
-    rec.lang = 'en-IN';
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.maxAlternatives = 3;
-
-    let finalTranscript = "";
-    let silenceTimer = null;
-
-    rec.onstart = () => {
-      isBusy = true;
-      talkBtn.classList.add('listening');
-      talkBtn.textContent = "Listening...";
-      setMood('listening', 'Manik is listening...');
-      subtitleEl.textContent = "";
-    };
-
-    rec.onresult = (event) => {
-      clearTimeout(silenceTimer);
-      let interim = "";
-
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript + " ";
-        } else {
-          interim += transcript;
-        }
-      }
-
-      const displaySpeech = (finalTranscript + interim).trim();
-      subtitleEl.textContent = `You: "${displaySpeech}"`;
-
-      silenceTimer = setTimeout(() => {
-        rec.stop();
-      }, 900);
-    };
-
-    rec.onerror = (event) => {
-      clearTimeout(silenceTimer);
-      isBusy = false;
-      talkBtn.classList.remove('listening');
-      talkBtn.textContent = "🎤 Talk";
-      setMood('', 'Tap Mic or Type to try again');
-
-      if (event.error === 'not-allowed') {
-        alert("Microphone blocked! Please allow Microphone permission in Chrome.");
-      } else if (event.error === 'no-speech') {
-        subtitleEl.textContent = "I didn't hear anything, buddy. Try speaking again or type below.";
-      } else {
-        subtitleEl.textContent = "Mic error: " + event.error;
-      }
-    };
-
-    rec.onend = async () => {
-      clearTimeout(silenceTimer);
-      talkBtn.classList.remove('listening');
-      talkBtn.textContent = "🎤 Talk";
-
-      const cleanSpeech = finalTranscript.trim() || subtitleEl.textContent.replace(/^You:\s*"|"$/g, "").trim();
-
-      if (cleanSpeech && !cleanSpeech.startsWith("I didn't hear") && !cleanSpeech.startsWith("Mic error")) {
-        await processUserMessage(cleanSpeech);
-      } else {
-        isBusy = false;
-        setMood('', 'Tap Mic or Type to chat');
-      }
-    };
-
-    rec.start();
-  }
-</script>
-</body>
-</html>
