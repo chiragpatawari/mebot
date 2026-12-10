@@ -19,7 +19,6 @@
     padding: 14px 16px 20px 16px;
   }
 
-  /* Robot Face & Animated Eyes */
   .face-container {
     display: flex;
     flex-direction: column;
@@ -45,7 +44,6 @@
     animation: blink 4.5s infinite;
   }
 
-  /* Eye Moods */
   .eye.listening {
     background: #34d399;
     box-shadow: 0 0 45px rgba(52, 211, 153, 0.95);
@@ -99,7 +97,6 @@
     padding: 0 12px;
   }
 
-  /* Bottom Controls: Always Visible */
   .controls-bar {
     display: flex;
     flex-wrap: wrap;
@@ -166,7 +163,6 @@
     box-shadow: 0 4px 25px rgba(16, 185, 129, 0.6);
   }
 
-  /* Incomplete Sentence Button */
   #incompleteBtn {
     display: none;
     width: 100%;
@@ -265,24 +261,19 @@
         resolve();
         return;
       }
-
       subtitleEl.textContent = text;
-
       if (isMuted) {
         showIncompleteButton(false);
         setMood('', 'Muted — Tap Mic or Type to chat again');
         resolve();
         return;
       }
-
       setMood('speaking', 'Manik is speaking...');
-
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-IN';
       if (preferredVoice) utterance.voice = preferredVoice;
       utterance.rate = 1.0;
       utterance.pitch = 1.05;
-
       utterance.onend = () => {
         showIncompleteButton(false);
         if (!wasInterruptedForMore) {
@@ -294,7 +285,6 @@
         showIncompleteButton(false);
         resolve();
       };
-
       window.speechSynthesis.speak(utterance);
     });
   }
@@ -302,10 +292,8 @@
   async function askManik(userMessage) {
     setMood('thinking', 'Manik is thinking...');
     showIncompleteButton(true);
-
     chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
     currentAbortController = new AbortController();
-
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -313,12 +301,10 @@
         body: JSON.stringify({ contents: chatHistory }),
         signal: currentAbortController.signal
       });
-
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "Server Error");
       }
-
       const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || data.reply;
       chatHistory.push({ role: "model", parts: [{ text: reply }] });
       return reply;
@@ -336,7 +322,6 @@
 
   function continueIncompleteSentence() {
     wasInterruptedForMore = true;
-
     if (currentAbortController) {
       currentAbortController.abort();
     }
@@ -344,7 +329,6 @@
     if (currentRecognition) {
       try { currentRecognition.abort(); } catch (e) {}
     }
-
     isBusy = false;
     showIncompleteButton(false);
     startListening(lastSpokenChunk);
@@ -355,13 +339,11 @@
     wasInterruptedForMore = false;
     lastSpokenChunk = message;
     subtitleEl.textContent = `You: "${message}"`;
-
     const reply = await askManik(message);
     if (reply && !wasInterruptedForMore) {
       await speak(reply);
       lastSpokenChunk = "";
     }
-
     showIncompleteButton(false);
     isBusy = false;
   }
@@ -376,10 +358,12 @@
 
   function startListening(previousPrefix = "") {
     if (isBusy) return;
-
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       alert("Speech Recognition is not supported in this browser. Please open this page in Google Chrome.");
       return;
     }
-
+    const rec = new SpeechRecognition();
+    currentRecognition = rec;
+    rec.lang = 'en-IN';
+    rec.continuous = false;
